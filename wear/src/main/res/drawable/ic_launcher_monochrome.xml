@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour silhouette used by the Android 13+ themed icon (alpha only). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- top strap -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M49.8,24.9 L58.1,24.9 A3,3 0 0 1 61.1,27.9 L61.1,29.1 A3,3 0 0 1 58.1,32.1 L49.8,32.1 A3,3 0 0 1 46.8,29.1 L46.8,27.9 A3,3 0 0 1 49.8,24.9 Z" />
+    <!-- bottom strap -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M49.8,75.9 L58.1,75.9 A3,3 0 0 1 61.1,78.9 L61.1,80.1 A3,3 0 0 1 58.1,83.1 L49.8,83.1 A3,3 0 0 1 46.8,80.1 L46.8,78.9 A3,3 0 0 1 49.8,75.9 Z" />
+    <!-- watch case -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.8"
+        android:pathData="M46.8,37.1 L61.15,37.1 A9.7,9.7 0 0 1 70.85,46.8 L70.85,61.15 A9.7,9.7 0 0 1 61.15,70.85 L46.8,70.85 A9.7,9.7 0 0 1 37.1,61.15 L37.1,46.8 A9.7,9.7 0 0 1 46.8,37.1 Z" />
+    <!-- heartbeat -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M41.3,54 L48.9,54 L52.3,47.2 L57.4,60.7 L60.7,54 L66.7,54" />
+</vector>

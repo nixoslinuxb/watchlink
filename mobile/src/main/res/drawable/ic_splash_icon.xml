@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- watch case outline -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF2F5BE8"
+        android:strokeWidth="4.2"
+        android:strokeLineJoin="round"
+        android:pathData="M46.8,33.4 L61.2,33.4 A9.9,9.9 0 0 1 71.1,43.3 L71.1,64.7 A9.9,9.9 0 0 1 61.2,74.6 L46.8,74.6 A9.9,9.9 0 0 1 36.9,64.7 L36.9,43.3 A9.9,9.9 0 0 1 46.8,33.4 Z" />
+
+    <!-- top strap -->
+    <path
+        android:fillColor="#FF2F5BE8"
+        android:fillAlpha="0.85"
+        android:pathData="M49.6,20.4 L58.3,20.4 A3.1,3.1 0 0 1 61.4,23.5 L61.4,26.2 A3.1,3.1 0 0 1 58.3,29.3 L49.6,29.3 A3.1,3.1 0 0 1 46.5,26.2 L46.5,23.5 A3.1,3.1 0 0 1 49.6,20.4 Z" />
+    <!-- bottom strap -->
+    <path
+        android:fillColor="#FF12B5A0"
+        android:fillAlpha="0.85"
+        android:pathData="M49.6,78.7 L58.3,78.7 A3.1,3.1 0 0 1 61.4,81.8 L61.4,84.5 A3.1,3.1 0 0 1 58.3,87.6 L49.6,87.6 A3.1,3.1 0 0 1 46.5,84.5 L46.5,81.8 A3.1,3.1 0 0 1 49.6,78.7 Z" />
+
+    <!-- pulsing ECG trace. The group is targeted by the animated-vector. -->
+    <group
+        android:name="pulse"
+        android:pivotX="54"
+        android:pivotY="54">
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FF12B5A0"
+            android:strokeWidth="4.2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M41.4,54 L48.6,54 L52.1,46.9 L57.6,61.1 L61.1,54 L66.8,54" />
+    </group>
+</vector>

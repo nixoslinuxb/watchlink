@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.type.watch" />
+
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.BODY_SENSORS" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <!-- Passive-monitoring registrations are lost on reboot and must be restored. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Dialer: incoming-call notification and in-app answer/decline. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- "Find my watch" vibration. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Route recording: GPS track for a walk/ride session. -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- Own phone link: RFCOMM socket to the bonded phone. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.WatchLink">
+
+        <!-- Runs without the phone app installed; it just loses the pings. -->
+        <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <activity
+            android:name=".wear.WearMainActivity"
+            android:exported="true"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.WatchLink"
+            android:turnScreenOn="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Keeps the Bluetooth RFCOMM link to the phone alive in the background. -->
+        <service
+            android:name=".wear.WearLinkService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!--
+            Health Services binds to this in the background to deliver batched steps
+            while the app is closed. The permission guarantees that only Health
+            Services can bind to it.
+        -->
+        <service
+            android:name=".wear.WearPassiveListenerService"
+            android:exported="true"
+            android:permission="com.google.android.wearable.healthservices.permission.PASSIVE_DATA_BINDING" />
+
+        <!-- Records the GPS track while a walk/ride session is running. -->
+        <service
+            android:name=".wear.RouteRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Health Services ExerciseClient workout tracking. -->
+        <service
+            android:name=".wear.WorkoutService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+
+        <!-- Inline reply on a mirrored phone notification. -->
+        <receiver
+            android:name=".wear.PhoneReplyReceiver"
+            android:exported="false" />
+
+        <!-- Answer / decline / hang up from the incoming-call notification. -->
+        <receiver
+            android:name=".wear.CallActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.yhcramo.watchlink.wear.ANSWER" />
+                <action android:name="com.yhcramo.watchlink.wear.DECLINE" />
+                <action android:name="com.yhcramo.watchlink.wear.HANGUP" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Watch Link's own watch face (shown in the Wear OS face picker). -->
+        <service
+            android:name=".wear.WatchLinkFaceService"
+            android:exported="true"
+            android:label="Watch Link"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <meta-data
+                android:name="com.google.android.wearable.watchface.preview"
+                android:resource="@drawable/watchface_preview" />
+            <meta-data
+                android:name="com.google.android.wearable.watchface.preview_circular"
+                android:resource="@drawable/watchface_preview" />
+            <meta-data
+                android:name="com.google.android.wearable.watchface.is_customizable"
+                android:value="false" />
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+                <category android:name="com.google.android.wearable.watchface.category.WATCH_FACE" />
+            </intent-filter>
+        </service>
+
+        <!-- Re-registers passive monitoring after the watch reboots. -->
+        <receiver
+            android:name=".wear.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+
+</manifest>
