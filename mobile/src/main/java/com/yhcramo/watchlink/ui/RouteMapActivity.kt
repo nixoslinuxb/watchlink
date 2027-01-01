@@ -2,6 +2,8 @@ package com.yhcramo.watchlink.ui
 
 import android.graphics.Color as AndroidColor
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -20,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -29,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -112,6 +116,20 @@ private fun RouteMapScreen(initialId: String?, onClose: () -> Unit) {
         MapCanvas(
             session = current,
             modifier = Modifier.fillMaxSize(),
+        )
+
+        // OSM attribution (required by the OpenStreetMap ODbL).
+        Text(
+            text = "© OpenStreetMap contributors",
+            fontSize = 10.sp,
+            color = Color.White.copy(alpha = 0.85f),
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .statusBarsPadding()
+                .padding(8.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFF070B15).copy(alpha = 0.55f))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         )
 
         Column(
@@ -237,7 +255,7 @@ private fun SessionSummary(session: RouteSession?, onClose: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(
-                    text = (session.typeLabel ?: "Route").uppercase(Locale.ENGLISH),
+                    text = displayWorkoutLabel(session.typeLabel).uppercase(Locale.ENGLISH),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.2.sp,
@@ -256,7 +274,7 @@ private fun SessionSummary(session: RouteSession?, onClose: () -> Unit) {
                         append("%.2f km".format(session.distanceMeters / 1000.0))
                         sessionDurationSec(session)?.let { append(" · ${formatDuration(it)}") }
                         session.steps?.let { append(" · ${formatSteps(it)} steps") }
-                        append(" · ${session.points.size} nokta")
+                        append(" · ${session.points.size} points")
                         if (!session.isFinished) append(" · recording")
                     },
                     fontSize = 12.sp,
@@ -301,15 +319,17 @@ private fun MapCanvas(session: RouteSession?, modifier: Modifier = Modifier) {
         }
     }
 
+    val styleIndex = remember { mutableIntStateOf(0) }
+
     AndroidView(
         factory = { mapView },
         modifier = modifier,
         update = { view ->
             view.getMapAsync { map ->
                 if (map.style == null) {
-                    map.setStyle(Style.Builder().fromUri(STYLE_URL)) { style ->
-                        installRouteLayer(style)
-                        drawRoute(map, style, session)
+                    loadStyle(map, styleIndex.intValue, session) {
+                        styleIndex.intValue = minOf(styleIndex.intValue + 1, STYLE_URLS.lastIndex)
+                        loadStyle(map, styleIndex.intValue, session) {}
                     }
                 } else {
                     map.style?.let { style ->
@@ -322,15 +342,49 @@ private fun MapCanvas(session: RouteSession?, modifier: Modifier = Modifier) {
     )
 }
 
+/**
+ * Loads [STYLE_URLS] in order; if a style does not finish loading within a few
+ * seconds (no internet, blocked host), tries the next one.
+ */
+private fun loadStyle(
+    map: org.maplibre.android.maps.MapLibreMap,
+    index: Int,
+    session: RouteSession?,
+    onFailure: () -> Unit,
+) {
+    val url = STYLE_URLS.getOrElse(index) { return }
+    var loaded = false
+    val handler = Handler(Looper.getMainLooper())
+    handler.postDelayed({
+        if (!loaded) onFailure()
+    }, 6000L)
+    map.setStyle(Style.Builder().fromUri(url)) { style ->
+        loaded = true
+        handler.removeCallbacksAndMessages(null)
+        installRouteLayer(style)
+        drawRoute(map, style, session)
+    }
+}
+
 private fun installRouteLayer(style: Style) {
     if (style.getSource(ROUTE_SOURCE) != null) return
 
     style.addSource(
         GeoJsonSource(ROUTE_SOURCE, FeatureCollection.fromFeatures(emptyList())),
     )
+    // White casing under the route line so it stays readable on any map style.
+    style.addLayer(
+        LineLayer(ROUTE_CASING_LAYER, ROUTE_SOURCE).withProperties(
+            PropertyFactory.lineColor("#FFFFFF"),
+            PropertyFactory.lineWidth(10f),
+            PropertyFactory.lineCap("round"),
+            PropertyFactory.lineJoin("round"),
+            PropertyFactory.lineOpacity(0.9f),
+        ),
+    )
     style.addLayer(
         LineLayer(ROUTE_LAYER, ROUTE_SOURCE).withProperties(
-            PropertyFactory.lineColor("#4BE8C8"),
+            PropertyFactory.lineColor("#0E8F7E"),
             PropertyFactory.lineWidth(6f),
             PropertyFactory.lineCap("round"),
             PropertyFactory.lineJoin("round"),
@@ -371,6 +425,16 @@ private fun sessionLabel(session: RouteSession): String {
     return "$time · $km km"
 }
 
-private const val STYLE_URL = "https://demotiles.maplibre.org/style.json"
+/**
+ * Street map styles, tried in order. OpenFreeMap Liberty is a free OpenStreetMap
+ * vector style with street and place names; CARTO Positron is the fallback; the
+ * MapLibre demo style (country outlines only) is the last resort offline.
+ */
+private val STYLE_URLS = listOf(
+    "https://tiles.openfreemap.org/styles/liberty",
+    "https://basemaps.cartocdn.com/gl/positron-gl-style/style.json",
+    "https://demotiles.maplibre.org/style.json",
+)
 private const val ROUTE_SOURCE = "watchlink-route"
+private const val ROUTE_CASING_LAYER = "watchlink-route-casing"
 private const val ROUTE_LAYER = "watchlink-route-line"

@@ -91,7 +91,7 @@ fun SportsScreen(
                 item { EmptySportsCard(connected) }
             } else {
                 item { MapCtaCard(onClick = { onOpenMap(null) }) }
-                item { GlassSectionLabel("ROTALAR · ${sessions.size}") }
+                item { GlassSectionLabel("ROUTES · ${sessions.size}") }
                 items(sessions, key = { it.id }) { session ->
                     SessionCard(session, onOpenMap = { onOpenMap(session.id) })
                 }
@@ -122,7 +122,7 @@ private fun SportsOverview(sessions: List<RouteSession>) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = "TOPLAM",
+                        text = "TOTAL",
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 1.2.sp,
@@ -362,13 +362,14 @@ private fun GuideStep(number: String, text: String, accent: Color) {
 
 /* ----------------------------------------------------------- session card */
 
-private fun accentFor(session: RouteSession): Color = when (session.typeLabel?.lowercase(Locale.ENGLISH)) {
-    "walking" -> StepsAccent
-    "running" -> CaloriesAccent
-    "biking" -> DistanceAccent
-    "hiking" -> FloorsAccent
-    else -> DistanceAccent
-}
+private fun accentFor(session: RouteSession): Color =
+    when (displayWorkoutLabel(session.typeLabel).lowercase(Locale.ENGLISH)) {
+        "walking" -> StepsAccent
+        "running" -> CaloriesAccent
+        "biking" -> DistanceAccent
+        "hiking" -> FloorsAccent
+        else -> DistanceAccent
+    }
 
 @Composable
 private fun SessionCard(session: RouteSession, onOpenMap: () -> Unit) {
@@ -394,7 +395,7 @@ private fun SessionCard(session: RouteSession, onOpenMap: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = session.typeLabel ?: "Route",
+                        text = displayWorkoutLabel(session.typeLabel),
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         letterSpacing = 0.4.sp,
@@ -476,7 +477,7 @@ private fun SessionCard(session: RouteSession, onOpenMap: () -> Unit) {
                 MiniStat(
                     modifier = Modifier.weight(1f),
                     value = session.points.size.toString(),
-                    label = "Nokta",
+                    label = "Points",
                 )
             }
 

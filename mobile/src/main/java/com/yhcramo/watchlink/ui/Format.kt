@@ -33,3 +33,20 @@ fun shortSource(source: String): String = when {
     source.contains("sensor", ignoreCase = true) -> "sensor"
     else -> source
 }
+
+/**
+ * Sessions recorded before the app was translated store Turkish type labels
+ * ("Yürüyüş", "Koşu", …); show them in English without rewriting the files.
+ */
+fun displayWorkoutLabel(label: String?): String {
+    val raw = label?.trim().orEmpty()
+    if (raw.isEmpty()) return "Route"
+    return when (raw.lowercase(java.util.Locale.ENGLISH)) {
+        "yürüyüş", "yuruyus" -> "Walking"
+        "koşu", "kosu" -> "Running"
+        "bisiklet" -> "Biking"
+        "doğa yürüyüşü", "doga yuruyusu", "doğa", "doga" -> "Hiking"
+        "serbest antrenman" -> "Free workout"
+        else -> raw
+    }
+}
